@@ -19,6 +19,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
+          cache-dependency-path: requirements-dev.txt
       - name: Install test dependencies
         run: pip install -r requirements-dev.txt
       - name: Run unit, integration and end-to-end tests
