@@ -1,5 +1,7 @@
 # Accelerator Planner — Multi-Agent System with Vector Memory & Feedback Loop
 
+[![tests](https://github.com/chait6982/accelerator-planner-multi-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/chait6982/accelerator-planner-multi-agent/actions/workflows/tests.yml)
+
 A multi-agent workflow planner for a startup accelerator: give it a domain
 (e.g. `fintech`, `healthtech`, `climatetech`) and a four-agent team
 researches the market, recommends funding, drafts a pitch outline,
@@ -110,3 +112,23 @@ actually consumed the critique.
 - No API keys are hardcoded anywhere; the live-API path reads only from the
   environment.
 - `runs/` output is gitignored — traces are per-run artifacts, not source.
+
+
+## Testing & CI
+
+28 automated tests (pytest) run on every push and pull request via GitHub Actions, across Python 3.10–3.12. They run offline on the deterministic `MockLLM`, so CI needs no API keys and costs nothing.
+
+| Level | File | What it checks |
+|---|---|---|
+| Unit | `tests/test_memory.py` | Embedding, cosine similarity, top-k recall, author exclusion |
+| Unit | `tests/test_llm_client.py` | LLM factory (mock vs real client), deterministic role routing |
+| Unit | `tests/test_tracer.py` | `run.log` and `trace.json` structure |
+| Integration | `tests/test_agents_integration.py` | Context handoff through shared memory; Critic feedback reaching the refine step |
+| End-to-end | `tests/test_end_to_end.py` | Full five-step pipeline per domain, step order in the trace, CLI demo |
+
+```bash
+pip install -r requirements-dev.txt
+pytest --cov=core --cov=agents
+```
+
+Current coverage: 95%.
